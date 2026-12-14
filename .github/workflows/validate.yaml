@@ -2,14 +2,8 @@ name: Validate Project Metadata
 
 on:
   pull_request:
-    paths:
-      - 'project.yaml'
-      - 'maintainers.yaml'
   push:
     branches: [main]
-    paths:
-      - 'project.yaml'
-      - 'maintainers.yaml'
   workflow_dispatch:
 
 jobs:
@@ -38,3 +32,14 @@ jobs:
           verify_maintainers: 'false'
         env:
           LFX_AUTH_TOKEN: ${{ secrets.LFX_AUTH_TOKEN }}
+
+  ci-gate:
+    name: CI Gate
+    if: always()
+    needs: [validate-project, validate-maintainers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: open-feature/.github/actions/ci-gate@ce08d12fe76df42671d9fe1c4ef973c6f9ca71ec # main
+        with:
+          needs-json: ${{ toJSON(needs) }}
